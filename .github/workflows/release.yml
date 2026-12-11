@@ -26,11 +26,13 @@ jobs:
           cargo +stable build --locked --release --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item target/x86_64-pc-windows-msvc/release/filmcraft-packager.exe dist/FilmCraft-Packager-Windows-x64.exe
+          $version = ((cargo +stable metadata --locked --no-deps --format-version 1 | ConvertFrom-Json).packages | Where-Object name -eq 'filmcraft-packager').version
+          if (!$version) { throw 'Could not read the package version' }
+          Copy-Item target/x86_64-pc-windows-msvc/release/filmcraft-packager.exe "dist/FilmCraft-Packager-v$version-Windows-x64.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x64
-          path: dist/FilmCraft-Packager-Windows-x64.exe
+          path: dist/FilmCraft-Packager-v*-Windows-x64.exe
           if-no-files-found: error
 
   macos:
@@ -48,7 +50,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos-universal
-          path: dist/FilmCraft-Packager-macOS-universal.zip
+          path: dist/FilmCraft-Packager-v*-macOS-universal.zip
           if-no-files-found: error
 
   release:
@@ -69,5 +71,5 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes \
-            assets/FilmCraft-Packager-Windows-x64.exe \
-            assets/FilmCraft-Packager-macOS-universal.zip
+            "assets/FilmCraft-Packager-$RELEASE_TAG-Windows-x64.exe" \
+            "assets/FilmCraft-Packager-$RELEASE_TAG-macOS-universal.zip"

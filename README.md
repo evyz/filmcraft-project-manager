@@ -13,7 +13,7 @@ FilmCraft Packager is a Windows and macOS desktop app for estimating and collect
 
 ## Run the app
 
-1. On Windows x64, open `FilmCraft-Packager-Windows-x64.exe`. On macOS, extract `FilmCraft-Packager-macOS-universal.zip` and open **FilmCraft Packager.app** in Finder. The universal app contains both Apple Silicon and Intel binaries.
+1. On Windows x64, open the versioned `FilmCraft-Packager-v*-Windows-x64.exe`. On macOS, extract `FilmCraft-Packager-v*-macOS-universal.zip` and open **FilmCraft Packager.app** in Finder. The universal app contains both Apple Silicon and Intel binaries.
 2. Expand **FilmCraft CLI settings**. On Windows, discovery checks PATH and common FilmCraft installation folders. On macOS, it checks PATH, `/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin` and `~/bin`. The macOS CLI comes in a separate ZIP in the official FilmCraft release. Extract it first. Use **Browse for CLI…** to locate `filmcraft-cli.exe` on Windows or `filmcraft-cli` on macOS. [Official FilmCraft releases](https://github.com/storytold/filmcraft/releases)
 3. Use **Test connection** to see the executable version and compatibility status. A manually selected path takes precedence until you choose **Use automatic discovery**.
 4. Select a `.fcproj` file, check one or more root sequences, and select an output folder. Search narrows the visible list while preserving selections.
@@ -55,7 +55,7 @@ The script produces a universal `.app` and a ZIP in `dist/`. It applies an ad-ho
    git push origin v0.1.0
    ```
 
-4. When the builds finish, open the draft under **Releases**. Check that it contains `FilmCraft-Packager-Windows-x64.exe` and `FilmCraft-Packager-macOS-universal.zip`, review the notes, and select **Publish release**. [GitHub release documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+4. When the builds finish, open the draft under **Releases**. Check that it contains the versioned Windows executable and macOS ZIP, review the notes, and select **Publish release**. [GitHub release documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 
 ## FilmCraft integration
 
