@@ -1,0 +1,73 @@
+name: Build and release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and test Windows x64
+        shell: pwsh
+        run: |
+          rustup update stable
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          rustup target add --toolchain stable x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo +stable test --locked --release --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo +stable build --locked --release --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/x86_64-pc-windows-msvc/release/filmcraft-packager.exe dist/FilmCraft-Packager-Windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: dist/FilmCraft-Packager-Windows-x64.exe
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build macOS universal app
+        shell: bash
+        run: |
+          rustup update stable
+          export RUSTUP_TOOLCHAIN=stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          cargo test --locked --release --target aarch64-apple-darwin
+          bash scripts/build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: dist/FilmCraft-Packager-macOS-universal.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes \
+            assets/FilmCraft-Packager-Windows-x64.exe \
+            assets/FilmCraft-Packager-macOS-universal.zip
